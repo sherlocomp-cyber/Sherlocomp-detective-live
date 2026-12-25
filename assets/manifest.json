@@ -1,0 +1,44 @@
+{
+  "package": "Sherlocomp Detective LIVE Asset Pack",
+  "version": "0.1.0",
+  "status": "concept-reference-only",
+  "dimensions": "1536x1024 unless otherwise noted",
+  "files": [
+    {
+      "path": "assets/concept-sheets/01-character-poses-expressions-mascot-ui.png",
+      "source_filename": "a_clean_transparent_background_character_asset_she.png",
+      "bytes": 2970987,
+      "sha256": "5a027b9a1ef424a745ae95dc4b41700c6ebd3fcfa0d355c6c3544b6c5d9277fe"
+    },
+    {
+      "path": "assets/concept-sheets/02-full-character-ui-environments.png",
+      "source_filename": "a_clean_high_resolution_transparent_background_c.png",
+      "bytes": 4139809,
+      "sha256": "8f3693a55a325da6755a1c44b846a34e617525814b590ec78fe3cd3d15ea547e"
+    },
+    {
+      "path": "assets/concept-sheets/03-detectives-suspects-props-scenes.png",
+      "source_filename": "a_bright_colorful_high_resolution_2d_cartoon_ill.png",
+      "bytes": 3255897,
+      "sha256": "c2ab8bf3c5e6c66552a460b5deb7224d6556f8b671cf2084e23e13d32cc67663"
+    },
+    {
+      "path": "assets/concept-sheets/04-game-logo-characters-hud-backgrounds.png",
+      "source_filename": "a_clean_high_resolution_game_asset_sheet_on_a_tr.png",
+      "bytes": 3235425,
+      "sha256": "1faafb72de925a6eeb6bda1050411b74d96ae6d78ee121ca9c36f83b0e5440ca"
+    },
+    {
+      "path": "assets/concept-sheets/05-character-poses-props-effects.png",
+      "source_filename": "a_large_transparent_background_png_asset_sheet_in.png",
+      "bytes": 3284226,
+      "sha256": "d79285cac59a86681f5814acaf17ada52f59c203ca23dfc4da59b8e1466ec687"
+    },
+    {
+      "path": "assets/concept-sheets/06-character-lineup-expression-reference.png",
+      "source_filename": "a_bright_clean_high_resolution_character_asset_s.png",
+      "bytes": 3132450,
+      "sha256": "ee028f181fca4c55ea7d88897776dbc9edea4f963978fc38e0186e2040bcb2a9"
+    }
+  ]
+}
