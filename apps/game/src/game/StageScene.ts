@@ -24,6 +24,7 @@ const CARDS = [
 export class StageScene extends Phaser.Scene {
   private actors = {} as Record<Speaker, Actor>;
   private cards: Phaser.GameObjects.Container[] = [];
+  private cardOpen: boolean[] = [];
   private strings!: Phaser.GameObjects.Graphics;
   private highlight!: Phaser.GameObjects.Graphics;
   private bubble!: Phaser.GameObjects.Text;
@@ -56,6 +57,7 @@ export class StageScene extends Phaser.Scene {
 
   create() {
     this.shown = { evidence: 0, speech: 0, cat: store.get().catSeq };
+    this.cardOpen = [];
     this.drawBackground();
     this.buildHeader();
     this.buildEvidence();
@@ -211,7 +213,9 @@ export class StageScene extends Phaser.Scene {
     CARDS.forEach((_, i) => {
       const open = i < state.evidenceOpen;
       const isNew = open && i >= this.shown.evidence;
-      this.fillCard(i, open);
+      // gambar ulang kartu hanya bila statusnya berubah (hemat beban render)
+      if (this.cardOpen[i] !== open) this.fillCard(i, open);
+      this.cardOpen[i] = open;
       if (isNew) this.tweens.add({ targets: this.cards[i], scale: { from: 1.45, to: 1 }, duration: 420, ease: 'Back.easeOut' });
     });
     this.shown.evidence = state.evidenceOpen;

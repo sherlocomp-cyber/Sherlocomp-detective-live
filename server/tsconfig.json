@@ -1,0 +1,5 @@
+{
+  "extends": "../apps/game/tsconfig.json",
+  "compilerOptions": { "resolveJsonModule": true, "noEmit": true, "types": [] },
+  "include": ["engine"]
+}

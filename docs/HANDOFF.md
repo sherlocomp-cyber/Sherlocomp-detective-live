@@ -14,7 +14,9 @@ Balas pengguna dalam **Bahasa Indonesia**.
 - Dicek 25 Des 2026: 7 tes game, 3 tes skrip upload, dan build lolos.
 - Phase 1 **belum dinyatakan selesai**: OBS capture dan 30 FPS di PC target belum diuji.
   Di lingkungan tanpa GPU terukur hanya sekitar 4-5 FPS, jadi belum bisa disimpulkan.
-- Phase 2-6 belum dikerjakan. Tidak ada backend, database, TikTok connector, atau audio.
+- Phase 2 **dimulai**: inti Game Engine di `server/engine/` (fase, validasi perintah, cooldown,
+  voting, reveal, skor) beserta tesnya. Belum tersambung ke tampilan.
+- Phase 3-6 belum dikerjakan. Tidak ada server jaringan, database, TikTok connector, atau audio.
 
 ## Aturan memasukkan perubahan (dari pemilik, berlaku untuk semua AI)
 1. **Masukkan langsung** (commit dan push) semua yang bisa dimasukkan.
@@ -49,6 +51,7 @@ cd scripts && python3 -m unittest
 | `apps/game/src/game/` | Phaser: layout, scene, karakter |
 | `apps/game/src/ui/` | panel Simulation Mode, pembungkus canvas |
 | `apps/game/src/assets/characters/` | PNG karakter hasil potong dari `assets/concept-sheets/` (`scripts/cut_sprites.py`); `../scene/` berisi logo, kucing, latar |
+| `server/engine/` | Game Engine Phase 2 (murni, tanpa jaringan) |
 | `cases/case-001/public.json` | data publik kasus |
 | `scripts/apply_zip.py`, `.github/workflows/proses-upload.yml` | pemroses upload |
 
@@ -68,7 +71,9 @@ cd scripts && python3 -m unittest
 ## Langkah berikutnya
 1. Pemilik menguji di PC: `npm run dev`, demo otomatis, OBS Window Capture, cek FPS.
 2. Perbaiki temuan, lalu tandai Phase 1 selesai di ROADMAP.
-3. Phase 2: state machine fase, Case/Suspect/Evidence Engine, voting, reveal, di backend.
+3. Lanjutan Phase 2: server Node.js + Socket.IO yang memakai `server/engine/`, memuat solusi dari
+   file privat di luar repo (repo ini publik), timer fase dari `PHASE_SECONDS`.
+4. Sambungkan Simulation Mode ke server, ganti `state/demo.ts`.
 
 ## Catatan branch
 `develop` dan `feature/visual-prototype` tertinggal dari `main`; mulai dari `main`.

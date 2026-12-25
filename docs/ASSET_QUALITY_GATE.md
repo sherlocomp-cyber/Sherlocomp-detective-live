@@ -71,6 +71,8 @@ Aset yang gagal harus disimpan di area konsep/karantina, bukan menimpa aset yang
 
 ## 7. Catatan audit kode saat ini (25 Desember 2026)
 
+> Status: temuan `Actor.ts` dan `StageScene.ts` di bawah **sudah diperbaiki** di `main`.
+
 - `Actor.ts`: placeholder menggunakan bentuk mulut acak setiap 110 ms. Ganti dengan urutan viseme deterministik yang berulang dan berakhir di REST. Timer blink rekursif perlu disimpan dan dihentikan saat actor dihancurkan.
 - `Actor.ts`: tween idle perlu disimpan/dihentikan saat actor dihancurkan; `hush()` harus tetap idempotent.
 - `StageScene.ts`: tween skala fokus tersangka dibuat pada setiap `sync()`. Simpan fokus sebelumnya dan hanya animasikan saat nilai fokus berubah; kill tween lama sebelum membuat tween baru.
