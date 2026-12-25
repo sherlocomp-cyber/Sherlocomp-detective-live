@@ -1,7 +1,7 @@
 # Roadmap
 
 - [ ] Phase 1 Visual Prototype: kode selesai; **menunggu uji OBS dan FPS di PC target**
-- [ ] Phase 2 Game Engine: inti engine dan tes selesai; server dan sambungan tampilan belum
+- [ ] Phase 2 Game Engine: engine dan server selesai; sambungan tampilan belum
 - [ ] Phase 3 Player & Leaderboard
 - [ ] Phase 4 TikTok Integration
 - [ ] Phase 5 Admin Dashboard

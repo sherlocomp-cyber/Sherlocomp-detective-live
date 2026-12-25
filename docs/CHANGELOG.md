@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.1.0
+- Server Socket.IO (`server/`): kontrol operator bertoken, timer fase, file solusi privat.
 - Inti Game Engine Phase 2 (`server/engine/`): fase, voting, reveal, skor, cooldown.
 - Kartu bukti hanya digambar ulang saat berubah.
 - Pose bicara detektif, ekor balon ucapan, tersangka maju saat diinterogasi, judul dan latar diperjelas.

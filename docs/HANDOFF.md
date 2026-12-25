@@ -15,8 +15,8 @@ Balas pengguna dalam **Bahasa Indonesia**.
 - Phase 1 **belum dinyatakan selesai**: OBS capture dan 30 FPS di PC target belum diuji.
   Di lingkungan tanpa GPU terukur hanya sekitar 4-5 FPS, jadi belum bisa disimpulkan.
 - Phase 2 **dimulai**: inti Game Engine di `server/engine/` (fase, validasi perintah, cooldown,
-  voting, reveal, skor) beserta tesnya. Belum tersambung ke tampilan.
-- Phase 3-6 belum dikerjakan. Tidak ada server jaringan, database, TikTok connector, atau audio.
+  voting, reveal, skor) dan server Socket.IO di `server/`, beserta tesnya. Belum tersambung ke tampilan.
+- Phase 3-6 belum dikerjakan. Belum ada database, TikTok connector, atau audio.
 
 ## Aturan memasukkan perubahan (dari pemilik, berlaku untuk semua AI)
 1. **Masukkan langsung** (commit dan push) semua yang bisa dimasukkan.
@@ -41,6 +41,7 @@ AI yang tidak punya akses tulis ke repo menyerahkan zip.
 npm install
 npm run dev
 npm test && npm run build
+npm run server   # butuh server/private/case-001.json, contoh: server/case-secret.example.json
 cd scripts && python3 -m unittest
 ```
 
@@ -71,9 +72,10 @@ cd scripts && python3 -m unittest
 ## Langkah berikutnya
 1. Pemilik menguji di PC: `npm run dev`, demo otomatis, OBS Window Capture, cek FPS.
 2. Perbaiki temuan, lalu tandai Phase 1 selesai di ROADMAP.
-3. Lanjutan Phase 2: server Node.js + Socket.IO yang memakai `server/engine/`, memuat solusi dari
-   file privat di luar repo (repo ini publik), timer fase dari `PHASE_SECONDS`.
-4. Sambungkan Simulation Mode ke server, ganti `state/demo.ts`.
+3. Sambungkan tampilan dan Simulation Mode ke server (`socket.io-client`): panel operator mengirim
+   `chat`, `advance`, `auto`, `reset` dengan token; jendela output hanya menerima `state`.
+   State publik belum memuat teks balon ucapan dan feed chat, tambahkan di server dulu.
+   Setelah itu hapus `state/demo.ts`.
 
 ## Catatan branch
 `develop` dan `feature/visual-prototype` tertinggal dari `main`; mulai dari `main`.
