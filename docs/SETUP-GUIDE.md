@@ -13,9 +13,9 @@ Jangan minimalkan jendela mana pun saat siaran; browser memperlambat jendela yan
 OBS **Browser Source belum didukung**: kontrol dan output masih disinkronkan di dalam satu browser.
 
 ## Mengganti placeholder karakter
-Simpan PNG transparan di `apps/game/public/assets/characters/`, lalu isi path di
-`apps/game/src/game/assets.ts`. Titik pivot: tengah bawah. PNG tunggal belum punya
-animasi mulut/kedip; itu butuh aset berlapis atau sprite sheet.
+Unggah `sherloco.png`, `holmes.png`, `a.png`, `b.png`, atau `c.png` (transparan) di dalam zip
+ke folder `upload/`; lihat [panduan upload](../upload/README.md). Titik pivot: tengah bawah.
+PNG tunggal belum punya animasi mulut/kedip; itu butuh aset berlapis atau sprite sheet.
 
 ## Troubleshooting
 - Popup diblokir: izinkan popup untuk localhost.
