@@ -3,7 +3,7 @@ import { caseData } from '../case';
 import { topPlayers, voteCounts, type DemoState, type Speaker } from '../state/demo';
 import { store } from '../state/store';
 import { Actor } from './Actor';
-import { characterImages, sceneImages, type CharacterId } from './assets';
+import { characterImages, sceneImages, talkImages, type CharacterId } from './assets';
 import { areas, HEIGHT, WIDTH } from './layout';
 
 const BODY = 'Fredoka';
@@ -27,6 +27,7 @@ export class StageScene extends Phaser.Scene {
   private strings!: Phaser.GameObjects.Graphics;
   private highlight!: Phaser.GameObjects.Graphics;
   private bubble!: Phaser.GameObjects.Text;
+  private tail!: Phaser.GameObjects.Graphics;
   private chat!: Phaser.GameObjects.Container;
   private board!: Phaser.GameObjects.Container;
   private progress!: Phaser.GameObjects.Text;
@@ -41,6 +42,9 @@ export class StageScene extends Phaser.Scene {
   preload() {
     for (const [id, url] of Object.entries(characterImages)) {
       if (url) this.load.image(id, url);
+    }
+    for (const [id, url] of Object.entries(talkImages)) {
+      if (url) this.load.image(`${id}-talk`, url);
     }
     for (const [key, url] of Object.entries(sceneImages)) {
       if (url) this.load.image(key, url);
@@ -110,9 +114,8 @@ export class StageScene extends Phaser.Scene {
     if (hasLogo) {
       const logo = this.add.image(100, h / 2, 'logo');
       logo.setScale((h - 10) / logo.height);
-    } else {
-      this.text(40, 22, 'SHERLOCOMP', 58, AMBER);
     }
+    this.text(hasLogo ? 200 : 40, 22, 'SHERLOCOMP', 58, AMBER);
     this.text(hasLogo ? 200 : 40, 102, `KASUS #${String(caseData.episode).padStart(3, '0')}  ${caseData.title}`, 36, CREAM, TYPE);
     this.add.rectangle(920, 58, 230, 64, 0xc62f3a).setStrokeStyle(5, 0xfff4dc);
     const dot = this.add.circle(840, 58, 13, 0xfff4dc);
@@ -163,7 +166,9 @@ export class StageScene extends Phaser.Scene {
       .setAlign('center')
       .setWordWrapWidth(820)
       .setBackgroundColor(CREAM)
-      .setPadding(24, 10, 24, 14);
+      .setPadding(24, 10, 24, 14)
+      .setDepth(3);
+    this.tail = this.add.graphics().setDepth(3);
   }
 
   private buildPanels() {
@@ -225,7 +230,19 @@ export class StageScene extends Phaser.Scene {
       this.bubble.setText(`${name}: ${text}`);
       Object.values(this.actors).forEach((actor) => actor.hush());
       this.actors[who].talk(Math.min(4500, 900 + text.length * 40));
+
+      // ekor balon menunjuk ke pembicara
+      const half = this.bubble.width / 2 - 45;
+      const x = Phaser.Math.Clamp(this.actors[who].x, WIDTH / 2 - half, WIDTH / 2 + half);
+      const bottom = this.bubble.y + this.bubble.height - 1;
+      this.tail.clear().fillStyle(0xfff4dc).fillTriangle(x - 22, bottom, x + 22, bottom, x, bottom + 30);
     }
+
+    // tersangka yang diinterogasi maju sedikit
+    caseData.suspects.forEach((s) => {
+      const scale = state.focus === s.id ? 0.72 : 0.62;
+      this.tweens.add({ targets: this.actors[s.id], scale, duration: 250, ease: 'Back.easeOut' });
+    });
 
     this.highlight.clear();
     if (state.focus) {

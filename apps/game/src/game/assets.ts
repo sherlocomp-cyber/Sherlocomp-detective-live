@@ -10,6 +10,12 @@ const files = import.meta.glob<string>('../assets/characters/*.png', {
 
 const find = (id: CharacterId) => files[`../assets/characters/${id.toLowerCase()}.png`] ?? null;
 
+// Pose saat bicara (opsional): <nama>-talk.png
+export const talkImages = {
+  sherloco: files['../assets/characters/sherloco-talk.png'] ?? null,
+  holmes: files['../assets/characters/holmes-talk.png'] ?? null,
+};
+
 export const characterImages: Record<CharacterId, string | null> = {
   sherloco: find('sherloco'),
   holmes: find('holmes'),

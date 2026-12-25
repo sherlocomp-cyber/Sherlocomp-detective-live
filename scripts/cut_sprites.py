@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -15,6 +15,8 @@ SHEET3 = "03-detectives-suspects-props-scenes.png"
 SPRITES = {
     "characters/sherloco": (314, 5, 412, 264),
     "characters/holmes": (285, 272, 412, 540),
+    "characters/sherloco-talk": (415, 7, 533, 264),  # menunjuk
+    "characters/holmes-talk": (639, 273, 766, 538),  # menjelaskan
     "characters/a": (200, 543, 326, 700),  # Raka
     "characters/b": (98, 546, 199, 704),  # Sinta
     "characters/c": (685, 544, 757, 700),  # Bima
@@ -41,7 +43,10 @@ def main():
     for name, box in SPRITES.items():
         cut(sheet, box).save(OUT / f"{name}.png", optimize=True)
     name, box = HQ
-    Image.open(SHEETS / name).convert("RGB").crop(box).save(OUT / "scene/hq.png", optimize=True)
+    hq = Image.open(SHEETS / name).convert("RGB").crop(box)
+    # Perbesar dengan Lanczos lalu tajamkan: lebih rapi daripada diperbesar oleh browser.
+    hq = hq.resize((1080, round(hq.height * 1080 / hq.width)), Image.LANCZOS)
+    hq.filter(ImageFilter.UnsharpMask(radius=2, percent=90, threshold=2)).save(OUT / "scene/hq.png", optimize=True)
 
 
 if __name__ == "__main__":
