@@ -15,6 +15,7 @@ main { display: flex; }
 .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 @media (max-width: 700px) {
   main.control { flex-direction: column; }
-  .control .stage { flex: 0 0 60%; }
-  .panel { width: 100%; flex: 1; }
+  .control .stage { flex: 0 0 62%; height: auto; min-height: 0; overflow: hidden; }
+  .panel { width: 100%; flex: 1; min-height: 0; }
+  .panel > button:last-child { display: none; } /* jendela output hanya untuk OBS di PC */
 }
