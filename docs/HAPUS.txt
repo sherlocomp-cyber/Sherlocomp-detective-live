@@ -1,4 +1,1 @@
 # Daftar file yang akan dihapus otomatis: satu path per baris. Dikosongkan setelah diproses.
-apps/game/src/state/demo.ts
-apps/game/src/state/demo.test.ts
-upload/belum-dikenali/README-UPLOAD.txt
