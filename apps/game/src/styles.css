@@ -19,3 +19,5 @@ main { display: flex; }
   .panel { width: 100%; flex: 1; min-height: 0; }
   .panel > button:last-child { display: none; } /* jendela output hanya untuk OBS di PC */
 }
+
+.panel button:disabled { opacity: 0.45; cursor: not-allowed; }

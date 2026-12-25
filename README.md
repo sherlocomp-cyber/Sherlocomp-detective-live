@@ -11,6 +11,7 @@ Butuh Node.js 22.12 atau lebih baru.
 
 ```bash
 npm install
+npm run server   # perlu file solusi, lihat docs/SETUP-GUIDE.md
 npm run dev      # buka alamat yang ditampilkan (biasanya http://localhost:5173)
 npm test
 npm run build

@@ -1,14 +1,10 @@
-# Arsitektur (Phase 1)
+# Arsitektur
 
 ```
-SimulationPanel -> store.send -> applyChat (state/demo.ts) -> StageScene (Phaser)
-                        \-> BroadcastChannel -> jendela output
+Panel operator --chat/advance/auto/reset (token)--> server/app.ts -> session.ts -> engine/
+Panel dan jendela output <------------- View (Socket.IO "state") ------------'
 ```
 
-- `apps/game/src/state`: parser perintah dan logika demo (murni, ada test).
-- `apps/game/src/game`: rendering Phaser.
-- `apps/game/src/ui`: panel simulasi dan pembungkus canvas (React).
-- `cases/`: data kasus publik. **Solusi tidak boleh masuk frontend.**
-
-`state/demo.ts` hanya pengganti sementara. Phase 2 memindahkan fase, voting, dan skor
-ke Game Engine di backend (Node.js + Socket.IO) yang tidak bergantung pada TikTok.
+- `server/engine`: aturan game (murni). `server/session.ts`: teks balon dan feed, membentuk `View`.
+- `server/app.ts`: jaringan, token operator, timer fase.
+- `apps/game`: hanya menampilkan `View`. **Solusi tidak boleh masuk frontend atau repo.**

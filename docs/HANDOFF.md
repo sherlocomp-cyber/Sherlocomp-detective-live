@@ -15,7 +15,7 @@ Balas pengguna dalam **Bahasa Indonesia**.
 - Phase 1 **belum dinyatakan selesai**: OBS capture dan 30 FPS di PC target belum diuji.
   Di lingkungan tanpa GPU terukur hanya sekitar 4-5 FPS, jadi belum bisa disimpulkan.
 - Phase 2 **dimulai**: inti Game Engine di `server/engine/` (fase, validasi perintah, cooldown,
-  voting, reveal, skor) dan server Socket.IO di `server/`, beserta tesnya. Belum tersambung ke tampilan.
+  voting, reveal, skor) dan server Socket.IO di `server/`, beserta tesnya. Tampilan sudah tersambung; alur demo diuji di Chromium.
 - Phase 3-6 belum dikerjakan. Belum ada database, TikTok connector, atau audio.
 
 ## Aturan memasukkan perubahan (dari pemilik, berlaku untuk semua AI)
@@ -48,7 +48,7 @@ cd scripts && python3 -m unittest
 ## Peta kode
 | Lokasi | Isi |
 |---|---|
-| `apps/game/src/state/` | parser perintah, logika **demo**, sinkron jendela output, tes |
+| `apps/game/src/state/` | parser perintah, koneksi ke server, tes |
 | `apps/game/src/game/` | Phaser: layout, scene, karakter |
 | `apps/game/src/ui/` | panel Simulation Mode, pembungkus canvas |
 | `apps/game/src/assets/characters/` | PNG karakter hasil potong dari `assets/concept-sheets/` (`scripts/cut_sprites.py`); `../scene/` berisi logo, kucing, latar |
@@ -72,10 +72,10 @@ cd scripts && python3 -m unittest
 ## Langkah berikutnya
 1. Pemilik menguji di PC: `npm run dev`, demo otomatis, OBS Window Capture, cek FPS.
 2. Perbaiki temuan, lalu tandai Phase 1 selesai di ROADMAP.
-3. Sambungkan tampilan dan Simulation Mode ke server (`socket.io-client`): panel operator mengirim
-   `chat`, `advance`, `auto`, `reset` dengan token; jendela output hanya menerima `state`.
-   State publik belum memuat teks balon ucapan dan feed chat, tambahkan di server dulu.
-   Setelah itu hapus `state/demo.ts`.
+3. Sisa Phase 2: isi solusi Kasus 001 bersama pemilik, tampilkan hitung mundur `endsAt`.
+4. Phase 3: simpan profil dan skor (SQLite), level, ranking harian dan permanen.
+
+Bila `apps/game/src/state/demo.ts` dan `demo.test.ts` masih ada, hapus (sudah tidak dipakai).
 
 ## Catatan branch
 `develop` dan `feature/visual-prototype` tertinggal dari `main`; mulai dari `main`.

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { caseData } from '../case';
-import { topPlayers, voteCounts, type DemoState, type Speaker } from '../state/demo';
+import type { Speaker, View } from '../../../../server/session';
 import { store } from '../state/store';
 import { Actor } from './Actor';
 import { characterImages, sceneImages, talkImages, type CharacterId } from './assets';
@@ -8,6 +8,11 @@ import { areas, HEIGHT, WIDTH } from './layout';
 
 const BODY = 'Fredoka';
 const TYPE = '"Special Elite"';
+const PHASE_LABEL: Record<View['phase'], string> = {
+  lobby: 'Lobi', registration: 'Pendaftaran', introduction: 'Pengenalan', investigation: 'Cari bukti',
+  interrogation: 'Interogasi', analysis: 'Analisis', deduction: 'Deduksi', voting: 'Voting',
+  reveal: 'Pengungkapan', ranking: 'Peringkat', end: 'Selesai',
+};
 const CREAM = '#fff4dc';
 const AMBER = '#ffbf47';
 const INK = '#1b1420';
@@ -126,7 +131,6 @@ export class StageScene extends Phaser.Scene {
     const dot = this.add.circle(840, 58, 13, 0xfff4dc);
     this.tweens.add({ targets: dot, alpha: 0.2, duration: 600, yoyo: true, repeat: -1 });
     this.text(938, 58, 'LIVE', 40).setOrigin(0.5);
-    this.progress = this.text(1040, 122, '', 28, AMBER).setOrigin(1, 0.5);
   }
 
   private buildEvidence() {
@@ -135,6 +139,7 @@ export class StageScene extends Phaser.Scene {
     g.fillStyle(0x7a4b2a).fillRect(0, y, WIDTH, h);
     g.fillStyle(0xc89b63).fillRoundedRect(20, y + 18, WIDTH - 40, h - 36, 18);
     this.text(WIDTH / 2, y + 52, 'PAPAN BUKTI', 40, INK, TYPE).setOrigin(0.5);
+    this.progress = this.text(WIDTH - 50, y + 52, '', 28, INK).setOrigin(1, 0.5);
     this.strings = this.add.graphics().setDepth(2);
     this.cards = CARDS.map((card) => this.add.container(card.x, y + card.y).setAngle(card.angle).setDepth(1));
   }
@@ -208,7 +213,7 @@ export class StageScene extends Phaser.Scene {
     this.cat.addAt(g, 0);
   }
 
-  private sync(state: DemoState) {
+  private sync(state: View) {
     // papan bukti
     CARDS.forEach((_, i) => {
       const open = i < state.evidenceOpen;
@@ -219,7 +224,7 @@ export class StageScene extends Phaser.Scene {
       if (isNew) this.tweens.add({ targets: this.cards[i], scale: { from: 1.45, to: 1 }, duration: 420, ease: 'Back.easeOut' });
     });
     this.shown.evidence = state.evidenceOpen;
-    this.progress.setText(`Bukti ${state.evidenceOpen}/${caseData.evidence.length}`);
+    this.progress.setText(`${PHASE_LABEL[state.phase]} · Bukti ${state.evidenceOpen}/${caseData.evidence.length}`);
 
     this.strings.clear().lineStyle(6, 0xc62f3a);
     if (state.linked) {
@@ -263,7 +268,7 @@ export class StageScene extends Phaser.Scene {
       this.highlight.fillStyle(0xffbf47, 0.35).fillEllipse(actor.x, areas.stage.y + areas.stage.h - 150, 170, 260);
     }
 
-    const counts = voteCounts(state);
+    const counts = state.votes;
     caseData.suspects.forEach((s, i) => this.votes[i].setText(`${counts[s.id]} suara`).setVisible(counts[s.id] > 0));
 
     // aktivitas chat
@@ -278,12 +283,12 @@ export class StageScene extends Phaser.Scene {
 
     // leaderboard
     this.board.removeAll(true);
-    topPlayers(state).forEach((player, i) => {
+    state.top.forEach((player, i) => {
       const y = i * 52;
       this.board.add(this.text(40, y, `${i + 1}. ${clip(player.name, 22)}`, 34, i === 0 ? AMBER : CREAM));
       this.board.add(this.text(1040, y, `${player.xp} XP`, 34).setOrigin(1, 0));
     });
-    if (Object.keys(state.players).length === 0) this.board.add(this.text(40, 0, 'Belum ada detektif terdaftar.', 32, '#8b90b5'));
+    if (state.players === 0) this.board.add(this.text(40, 0, 'Belum ada detektif terdaftar.', 32, '#8b90b5'));
 
     // SherloCat
     if (state.catSeq > this.shown.cat) {
