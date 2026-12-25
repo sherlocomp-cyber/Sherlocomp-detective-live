@@ -1,0 +1,115 @@
+name: Bersihkan dan rapikan
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Proses upload zip']
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ['docs/HAPUS.txt']
+  schedule:
+    - cron: '0 18 * * 0' # Senin 01.00 WIB
+
+permissions:
+  contents: write
+
+concurrency:
+  group: proses-upload-${{ github.ref }}
+
+jobs:
+  rapikan:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Bersihkan dan rapikan
+        shell: python
+        run: |
+          import os
+          import subprocess
+          from pathlib import Path, PurePosixPath
+
+          def git(*args):
+              return subprocess.run(['git', *args], check=True, capture_output=True, text=True).stdout
+
+          tracked = git('ls-files', '-z').split('\0')[:-1]
+          report = []
+
+          def remove(path, why):
+              git('rm', '-q', '--', path)
+              tracked.remove(path)
+              report.append(f'Dihapus {path} ({why})')
+
+          # 1. File yang diminta lewat docs/HAPUS.txt (satu path per baris)
+          allowed = ('apps/', 'server/', 'cases/', 'docs/', 'upload/belum-dikenali/')
+          todo = Path('docs/HAPUS.txt')
+          if todo.exists():
+              lines = todo.read_text(encoding='utf-8').splitlines()
+              for line in (x.strip() for x in lines):
+                  if not line or line.startswith('#'):
+                      continue
+                  if line in tracked and line.startswith(allowed) and line != str(todo):
+                      remove(line, 'HAPUS.txt')
+                  else:
+                      report.append(f'Dilewati {line} (tidak ada atau dilindungi)')
+              comments = [x for x in lines if x.startswith('#')]
+              todo.write_text('\n'.join(comments) + '\n', encoding='utf-8')
+
+          # 2. File sampah
+          junk_names = {'.DS_Store', 'Thumbs.db', 'desktop.ini'}
+          junk_types = {'.pyc', '.tmp', '.bak', '.orig', '.rej', '.log'}
+          for path in list(tracked):
+              p = PurePosixPath(path)
+              if p.name in junk_names or p.suffix in junk_types or '__pycache__' in p.parts:
+                  remove(path, 'sampah')
+
+          # 3. Spasi di akhir baris, CRLF, dan baris kosong di akhir file
+          text_types = {'.ts', '.tsx', '.js', '.json', '.css', '.html', '.md'}
+          skip_dirs = ('.github/', 'scripts/', 'upload/', 'assets/')
+          skip_files = {'package-lock.json', 'docs/MASTER-HANDOFF.md'}
+          for path in tracked:
+              p = PurePosixPath(path)
+              if p.suffix not in text_types or path.startswith(skip_dirs) or path in skip_files:
+                  continue
+              file = Path(path)
+              old = file.read_bytes()
+              lines = old.decode('utf-8').replace('\r\n', '\n').split('\n')
+              if p.suffix != '.md':  # di Markdown, dua spasi di akhir baris punya arti
+                  lines = [x.rstrip() for x in lines]
+              new = ('\n'.join(lines).rstrip('\n') + '\n').encode('utf-8')
+              if new != old:
+                  file.write_bytes(new)
+                  report.append(f'Dirapikan {path}')
+
+          text = '\n'.join(report) or 'Sudah bersih.'
+          print(text)
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              summary.write(f'### Laporan\n```\n{text}\n```\n')
+
+      - name: Tes dan build
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run build
+
+      # Hanya jalan bila tes dan build lolos.
+      - name: Simpan ke repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'chore: bersihkan dan rapikan otomatis'
+          git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' \
+            push origin HEAD:main
