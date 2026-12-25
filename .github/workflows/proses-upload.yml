@@ -1,0 +1,54 @@
+name: Proses upload zip
+
+on:
+  push:
+    paths: ['upload/*.zip', 'upload/*.ZIP']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: proses-upload-${{ github.ref }}
+
+jobs:
+  proses:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          # Token tidak disimpan, agar kode dari zip tidak bisa memakainya saat dites.
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Ekstrak dan tata file
+        run: |
+          set -o pipefail
+          python3 scripts/apply_zip.py | tee "$RUNNER_TEMP/laporan.txt"
+          { echo '### Laporan upload'; echo '```'; cat "$RUNNER_TEMP/laporan.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Simpan hasil ekstrak (sebelum tes)
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'chore: terapkan upload zip'
+
+      - name: Tes dan build
+        if: hashFiles('package.json') != ''
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+          npm run build
+
+      # Hanya jalan bila langkah di atas lolos. Yang dikirim hanya commit hasil ekstrak.
+      - name: Kirim ke repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' \
+            push origin "HEAD:${GITHUB_REF_NAME}"
