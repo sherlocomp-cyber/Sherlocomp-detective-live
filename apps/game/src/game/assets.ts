@@ -17,3 +17,16 @@ export const characterImages: Record<CharacterId, string | null> = {
   B: find('B'),
   C: find('C'),
 };
+
+// Gambar pendukung; bila file tidak ada, gambar vektor lama yang dipakai.
+const scene = import.meta.glob<string>('../assets/scene/*.png', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+export const sceneImages = {
+  logo: scene['../assets/scene/logo.png'] ?? null,
+  cat: scene['../assets/scene/cat.png'] ?? null,
+  hq: scene['../assets/scene/hq.png'] ?? null,
+};

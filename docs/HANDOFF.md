@@ -48,7 +48,7 @@ cd scripts && python3 -m unittest
 | `apps/game/src/state/` | parser perintah, logika **demo**, sinkron jendela output, tes |
 | `apps/game/src/game/` | Phaser: layout, scene, karakter |
 | `apps/game/src/ui/` | panel Simulation Mode, pembungkus canvas |
-| `apps/game/src/assets/characters/` | PNG karakter (masih kosong, memakai placeholder) |
+| `apps/game/src/assets/characters/` | PNG karakter hasil potong dari `assets/concept-sheets/` (`scripts/cut_sprites.py`); `../scene/` berisi logo, kucing, latar |
 | `cases/case-001/public.json` | data publik kasus |
 | `scripts/apply_zip.py`, `.github/workflows/proses-upload.yml` | pemroses upload |
 
@@ -61,7 +61,8 @@ cd scripts && python3 -m unittest
 ## Belum diputuskan (tanyakan ke pemilik)
 - Pelaku dan solusi Kasus 001. Judul "Berlian yang Hilang", nama Raka/Sinta/Bima, dan alibi
   hanya contoh buatan AI, belum disetujui.
-- Gambar karakter dan logo final Sherlocomp.
+- Aset sekarang berasal dari lembar konsep (referensi), belum final: belum ada mulut/ekspresi terpisah,
+  latar kantor beresolusi rendah. Potongan dan pilihan tersangka belum disetujui pemilik.
 - Voting: prototipe memakai suara pertama.
 
 ## Langkah berikutnya

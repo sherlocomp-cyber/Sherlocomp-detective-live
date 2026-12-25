@@ -25,12 +25,15 @@ export class Actor extends Phaser.GameObjects.Container {
   private eyes: Phaser.GameObjects.Ellipse[] = [];
   private mouth?: Phaser.GameObjects.Graphics;
   private talkTimer?: Phaser.Time.TimerEvent;
+  private image?: Phaser.GameObjects.Image;
+  private bounce?: Phaser.Tweens.Tween;
 
   constructor(scene: Phaser.Scene, x: number, y: number, id: CharacterId, scale: number) {
     super(scene, x, y);
     if (scene.textures.exists(id)) {
       const image = scene.add.image(0, 0, id).setOrigin(0.5, 1);
       image.setScale(360 / image.height); // titik pivot: tengah bawah
+      this.image = image;
       this.add(image);
     } else {
       this.drawPlaceholder(LOOKS[id]);
@@ -110,6 +113,17 @@ export class Actor extends Phaser.GameObjects.Container {
 
   talk(duration: number) {
     this.hush();
+    if (this.image) {
+      // PNG tunggal tidak punya mulut terpisah: tandai bicara dengan lompatan kecil.
+      this.bounce = this.scene.tweens.add({
+        targets: this.image,
+        y: -14,
+        duration: 140,
+        yoyo: true,
+        repeat: Math.floor(duration / 280),
+      });
+      return;
+    }
     let ticks = Math.floor(duration / 110);
     this.talkTimer = this.scene.time.addEvent({
       delay: 110,
@@ -120,6 +134,8 @@ export class Actor extends Phaser.GameObjects.Container {
 
   hush() {
     this.talkTimer?.remove();
+    this.bounce?.remove();
+    this.image?.setY(0);
     this.drawMouth(0);
   }
 }

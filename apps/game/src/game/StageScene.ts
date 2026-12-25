@@ -3,7 +3,7 @@ import { caseData } from '../case';
 import { topPlayers, voteCounts, type DemoState, type Speaker } from '../state/demo';
 import { store } from '../state/store';
 import { Actor } from './Actor';
-import { characterImages, type CharacterId } from './assets';
+import { characterImages, sceneImages, type CharacterId } from './assets';
 import { areas, HEIGHT, WIDTH } from './layout';
 
 const BODY = 'Fredoka';
@@ -42,6 +42,9 @@ export class StageScene extends Phaser.Scene {
     for (const [id, url] of Object.entries(characterImages)) {
       if (url) this.load.image(id, url);
     }
+    for (const [key, url] of Object.entries(sceneImages)) {
+      if (url) this.load.image(key, url);
+    }
   }
 
   create() {
@@ -69,8 +72,19 @@ export class StageScene extends Phaser.Scene {
   private drawBackground() {
     const g = this.add.graphics();
     g.fillStyle(0x161a33).fillRect(0, 0, WIDTH, HEIGHT);
-    // Detective HQ: dinding bergaris, jendela malam, rak buku, meja, lampu
     const { y, h } = areas.stage;
+    if (this.textures.exists('hq')) {
+      // cover: isi penuh area panggung, sisanya dipotong oleh mask ukuran frame
+      const source = this.textures.get('hq').getSourceImage();
+      const cropH = Math.min(source.height, (source.width * h) / WIDTH);
+      const cropY = (source.height - cropH) / 2;
+      const scale = WIDTH / source.width;
+      this.add.image(0, y - cropY * scale, 'hq').setOrigin(0).setScale(scale).setCrop(0, cropY, source.width, cropH);
+      g.destroy();
+      this.add.rectangle(0, y, WIDTH, h, 0x0b0d22, 0.25).setOrigin(0);
+      return;
+    }
+    // Detective HQ: dinding bergaris, jendela malam, rak buku, meja, lampu
     g.fillStyle(0x3b2a3f).fillRect(0, y, WIDTH, h);
     g.fillStyle(0x45304a);
     for (let x = 0; x < WIDTH; x += 90) g.fillRect(x, y, 40, h);
@@ -92,8 +106,14 @@ export class StageScene extends Phaser.Scene {
   private buildHeader() {
     const { h } = areas.header;
     this.add.rectangle(0, 0, WIDTH, h, 0x0e1026).setOrigin(0);
-    this.text(40, 22, 'SHERLOCOMP', 58, AMBER);
-    this.text(40, 102, `KASUS #${String(caseData.episode).padStart(3, '0')}  ${caseData.title}`, 36, CREAM, TYPE);
+    const hasLogo = this.textures.exists('logo');
+    if (hasLogo) {
+      const logo = this.add.image(100, h / 2, 'logo');
+      logo.setScale((h - 10) / logo.height);
+    } else {
+      this.text(40, 22, 'SHERLOCOMP', 58, AMBER);
+    }
+    this.text(hasLogo ? 200 : 40, 102, `KASUS #${String(caseData.episode).padStart(3, '0')}  ${caseData.title}`, 36, CREAM, TYPE);
     this.add.rectangle(920, 58, 230, 64, 0xc62f3a).setStrokeStyle(5, 0xfff4dc);
     const dot = this.add.circle(840, 58, 13, 0xfff4dc);
     this.tweens.add({ targets: dot, alpha: 0.2, duration: 600, yoyo: true, repeat: -1 });
@@ -161,14 +181,21 @@ export class StageScene extends Phaser.Scene {
   }
 
   private buildCat() {
+    const label = this.text(0, 90, 'Petunjuk baru!', 30, INK).setOrigin(0.5).setBackgroundColor(CREAM).setPadding(12, 4);
+    this.cat = this.add.container(WIDTH + 160, areas.evidence.y + 340, [label]).setDepth(5);
+    if (this.textures.exists('cat')) {
+      const image = this.add.image(0, -30, 'cat');
+      image.setScale(210 / image.height);
+      this.cat.addAt(image, 0);
+      return;
+    }
     const g = this.add.graphics();
     g.fillStyle(0xf39c3d).lineStyle(6, 0x1b1420);
     g.fillTriangle(-58, -20, -50, -78, -12, -46).strokeTriangle(-58, -20, -50, -78, -12, -46);
     g.fillTriangle(58, -20, 50, -78, 12, -46).strokeTriangle(58, -20, 50, -78, 12, -46);
     g.fillCircle(0, 0, 60).strokeCircle(0, 0, 60);
     g.fillStyle(0x1b1420).fillCircle(-22, -8, 9).fillCircle(22, -8, 9).fillTriangle(-9, 10, 9, 10, 0, 20);
-    const label = this.text(0, 82, 'Petunjuk baru!', 30, INK).setOrigin(0.5).setBackgroundColor(CREAM).setPadding(12, 4);
-    this.cat = this.add.container(WIDTH + 160, areas.evidence.y + 340, [g, label]).setDepth(5);
+    this.cat.addAt(g, 0);
   }
 
   private sync(state: DemoState) {
