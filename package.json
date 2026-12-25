@@ -1,0 +1,12 @@
+{
+  "name": "sherlocomp-detective-live",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev": "npm run dev -w @sherlocomp/game",
+    "build": "npm run build -w @sherlocomp/game",
+    "test": "npm run test -w @sherlocomp/game"
+  },
+  "engines": { "node": ">=22.12" }
+}

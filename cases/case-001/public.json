@@ -1,0 +1,18 @@
+{
+  "case_id": "CASE-001",
+  "episode": 1,
+  "title": "Berlian yang Hilang",
+  "language": "id-ID",
+  "suspects": [
+    { "id": "A", "name": "Raka", "role": "Penjaga galeri", "alibi": "Saya berkeliling di lantai bawah sepanjang malam." },
+    { "id": "B", "name": "Sinta", "role": "Asisten kolektor", "alibi": "Saya pulang sebelum lampu galeri dimatikan." },
+    { "id": "C", "name": "Bima", "role": "Teknisi jam", "alibi": "Saya hanya memperbaiki jam dinding, lalu pergi." }
+  ],
+  "evidence": [
+    { "id": "E1", "title": "Jejak di dekat jendela" },
+    { "id": "E2", "title": "Jam dinding" },
+    { "id": "E3", "title": "Kunci cadangan" },
+    { "id": "E4", "title": "Catatan kolektor" },
+    { "id": "E5", "title": "Bekas debu di meja" }
+  ]
+}

@@ -1,0 +1,125 @@
+import Phaser from 'phaser';
+import type { CharacterId } from './assets';
+
+const INK = 0x1b1420;
+
+interface Look {
+  skin: number;
+  coat: number;
+  hair: number;
+  hat?: 'deerstalker' | 'cap';
+  longHair?: boolean;
+  glasses?: boolean;
+}
+
+const LOOKS: Record<CharacterId, Look> = {
+  sherloco: { skin: 0xf2c29b, coat: 0xa8753f, hair: 0x4a2f1d, hat: 'deerstalker' },
+  holmes: { skin: 0xf0bd98, coat: 0x2f6f73, hair: 0x6b2737, longHair: true },
+  A: { skin: 0xc98d65, coat: 0x34495e, hair: 0x1f1a17, hat: 'cap' },
+  B: { skin: 0xf4cba8, coat: 0x8e5a9e, hair: 0x2b2230, longHair: true, glasses: true },
+  C: { skin: 0xdca27a, coat: 0x5d7a3a, hair: 0x8b8580, glasses: true },
+};
+
+/** Karakter: placeholder vektor, atau PNG bila sudah diisi di assets.ts. */
+export class Actor extends Phaser.GameObjects.Container {
+  private eyes: Phaser.GameObjects.Ellipse[] = [];
+  private mouth?: Phaser.GameObjects.Graphics;
+  private talkTimer?: Phaser.Time.TimerEvent;
+
+  constructor(scene: Phaser.Scene, x: number, y: number, id: CharacterId, scale: number) {
+    super(scene, x, y);
+    if (scene.textures.exists(id)) {
+      const image = scene.add.image(0, 0, id).setOrigin(0.5, 1);
+      image.setScale(360 / image.height); // titik pivot: tengah bawah
+      this.add(image);
+    } else {
+      this.drawPlaceholder(LOOKS[id]);
+      this.blink();
+    }
+    this.setScale(scale);
+    scene.add.existing(this);
+    // idle: napas pelan
+    scene.tweens.add({
+      targets: this,
+      y: y - 7,
+      duration: 1300 + Math.random() * 500,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+  }
+
+  private drawPlaceholder(look: Look) {
+    const g = this.scene.add.graphics();
+    g.lineStyle(7, INK);
+    if (look.longHair) {
+      g.fillStyle(look.hair).fillRoundedRect(-92, -330, 184, 190, 70);
+      g.strokeRoundedRect(-92, -330, 184, 190, 70);
+    }
+    // badan
+    g.fillStyle(look.coat).fillRoundedRect(-105, -170, 210, 170, { tl: 70, tr: 70, bl: 8, br: 8 });
+    g.strokeRoundedRect(-105, -170, 210, 170, { tl: 70, tr: 70, bl: 8, br: 8 });
+    g.fillStyle(0xfff4dc).fillTriangle(-32, -166, 32, -166, 0, -100);
+    g.lineBetween(0, -100, 0, 0);
+    // kepala
+    g.fillStyle(look.skin).fillCircle(0, -235, 76).strokeCircle(0, -235, 76);
+    g.fillStyle(look.hair);
+    g.slice(0, -243, 76, Math.PI, 0).fillPath();
+    if (look.hat) {
+      const color = look.hat === 'deerstalker' ? 0x8a5a2b : 0x22324a;
+      g.fillStyle(color);
+      g.slice(0, -276, 70, Math.PI, 0).fillPath();
+      g.slice(0, -276, 70, Math.PI, 0).strokePath();
+      g.fillRoundedRect(-92, -286, 184, 22, 11).strokeRoundedRect(-92, -286, 184, 22, 11);
+      if (look.hat === 'deerstalker') g.fillCircle(0, -348, 11).strokeCircle(0, -348, 11);
+    }
+    // alis
+    g.lineStyle(8, INK).lineBetween(-45, -255, -15, -260).lineBetween(15, -260, 45, -255);
+    this.add(g);
+
+    this.eyes = [-30, 30].map((x) => this.scene.add.ellipse(x, -228, 18, 24, INK));
+    this.add(this.eyes);
+    if (look.glasses) {
+      const glasses = this.scene.add.graphics().lineStyle(5, INK);
+      glasses.strokeCircle(-30, -228, 23).strokeCircle(30, -228, 23).lineBetween(-7, -228, 7, -228);
+      this.add(glasses);
+    }
+    this.mouth = this.scene.add.graphics();
+    this.add(this.mouth);
+    this.drawMouth(0);
+  }
+
+  /** 0 = tertutup/senyum, 1..3 = bentuk mulut saat bicara. */
+  private drawMouth(shape: number) {
+    if (!this.mouth) return;
+    this.mouth.clear();
+    if (shape === 0) {
+      this.mouth.lineStyle(6, INK).beginPath().arc(0, -205, 24, 0.5, Math.PI - 0.5).strokePath();
+      return;
+    }
+    const [w, h] = [[26, 12], [32, 28], [18, 22]][shape - 1];
+    this.mouth.fillStyle(0x6e1f2a).fillEllipse(0, -188, w, h).lineStyle(4, INK).strokeEllipse(0, -188, w, h);
+  }
+
+  private blink() {
+    this.scene.time.delayedCall(1800 + Math.random() * 2800, () => {
+      this.scene.tweens.add({ targets: this.eyes, scaleY: 0.1, duration: 80, yoyo: true });
+      this.blink();
+    });
+  }
+
+  talk(duration: number) {
+    this.hush();
+    let ticks = Math.floor(duration / 110);
+    this.talkTimer = this.scene.time.addEvent({
+      delay: 110,
+      repeat: ticks,
+      callback: () => this.drawMouth(ticks-- > 0 ? Phaser.Math.Between(0, 3) : 0),
+    });
+  }
+
+  hush() {
+    this.talkTimer?.remove();
+    this.drawMouth(0);
+  }
+}
