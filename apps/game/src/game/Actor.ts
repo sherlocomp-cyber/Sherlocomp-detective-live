@@ -2,16 +2,7 @@ import Phaser from 'phaser';
 import type { CharacterId } from './assets';
 
 const INK = 0x1b1420;
-
-interface Look {
-  skin: number;
-  coat: number;
-  hair: number;
-  hat?: 'deerstalker' | 'cap';
-  longHair?: boolean;
-  glasses?: boolean;
-}
-
+interface Look { skin: number; coat: number; hair: number; hat?: 'deerstalker' | 'cap'; longHair?: boolean; glasses?: boolean; }
 const LOOKS: Record<CharacterId, Look> = {
   sherloco: { skin: 0xf2c29b, coat: 0xa8753f, hair: 0x4a2f1d, hat: 'deerstalker' },
   holmes: { skin: 0xf0bd98, coat: 0x2f6f73, hair: 0x6b2737, longHair: true },
@@ -20,7 +11,6 @@ const LOOKS: Record<CharacterId, Look> = {
   C: { skin: 0xdca27a, coat: 0x5d7a3a, hair: 0x8b8580, glasses: true },
 };
 
-/** Karakter: placeholder vektor, atau PNG bila sudah diisi di assets.ts. */
 export class Actor extends Phaser.GameObjects.Container {
   private eyes: Phaser.GameObjects.Ellipse[] = [];
   private mouth?: Phaser.GameObjects.Graphics;
@@ -28,6 +18,9 @@ export class Actor extends Phaser.GameObjects.Container {
   private image?: Phaser.GameObjects.Image;
   private bounce?: Phaser.Tweens.Tween;
   private rest?: Phaser.Time.TimerEvent;
+  private blinkTimer?: Phaser.Time.TimerEvent;
+  private idleTween?: Phaser.Tweens.Tween;
+  private talkIndex = 0;
   private readonly id: CharacterId;
 
   constructor(scene: Phaser.Scene, x: number, y: number, id: CharacterId, scale: number) {
@@ -35,7 +28,7 @@ export class Actor extends Phaser.GameObjects.Container {
     this.id = id;
     if (scene.textures.exists(id)) {
       const image = scene.add.image(0, 0, id).setOrigin(0.5, 1);
-      image.setScale(360 / image.height); // titik pivot: tengah bawah
+      image.setScale(360 / image.height);
       this.image = image;
       this.add(image);
     } else {
@@ -44,15 +37,10 @@ export class Actor extends Phaser.GameObjects.Container {
     }
     this.setScale(scale);
     scene.add.existing(this);
-    // idle: napas pelan
-    scene.tweens.add({
-      targets: this,
-      y: y - 7,
-      duration: 1300 + Math.random() * 500,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
+    this.idleTween = scene.tweens.add({
+      targets: this, y: y - 7, duration: 1450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
     });
+    this.once(Phaser.GameObjects.Events.DESTROY, this.dispose, this);
   }
 
   private drawPlaceholder(look: Look) {
@@ -62,12 +50,10 @@ export class Actor extends Phaser.GameObjects.Container {
       g.fillStyle(look.hair).fillRoundedRect(-92, -330, 184, 190, 70);
       g.strokeRoundedRect(-92, -330, 184, 190, 70);
     }
-    // badan
     g.fillStyle(look.coat).fillRoundedRect(-105, -170, 210, 170, { tl: 70, tr: 70, bl: 8, br: 8 });
     g.strokeRoundedRect(-105, -170, 210, 170, { tl: 70, tr: 70, bl: 8, br: 8 });
     g.fillStyle(0xfff4dc).fillTriangle(-32, -166, 32, -166, 0, -100);
     g.lineBetween(0, -100, 0, 0);
-    // kepala
     g.fillStyle(look.skin).fillCircle(0, -235, 76).strokeCircle(0, -235, 76);
     g.fillStyle(look.hair);
     g.slice(0, -243, 76, Math.PI, 0).fillPath();
@@ -79,10 +65,8 @@ export class Actor extends Phaser.GameObjects.Container {
       g.fillRoundedRect(-92, -286, 184, 22, 11).strokeRoundedRect(-92, -286, 184, 22, 11);
       if (look.hat === 'deerstalker') g.fillCircle(0, -348, 11).strokeCircle(0, -348, 11);
     }
-    // alis
     g.lineStyle(8, INK).lineBetween(-45, -255, -15, -260).lineBetween(15, -260, 45, -255);
     this.add(g);
-
     this.eyes = [-30, 30].map((x) => this.scene.add.ellipse(x, -228, 18, 24, INK));
     this.add(this.eyes);
     if (look.glasses) {
@@ -95,7 +79,6 @@ export class Actor extends Phaser.GameObjects.Container {
     this.drawMouth(0);
   }
 
-  /** 0 = tertutup/senyum, 1..3 = bentuk mulut saat bicara. */
   private drawMouth(shape: number) {
     if (!this.mouth) return;
     this.mouth.clear();
@@ -108,7 +91,9 @@ export class Actor extends Phaser.GameObjects.Container {
   }
 
   private blink() {
-    this.scene.time.delayedCall(1800 + Math.random() * 2800, () => {
+    this.blinkTimer?.remove();
+    this.blinkTimer = this.scene.time.delayedCall(2200, () => {
+      if (!this.active) return;
       this.scene.tweens.add({ targets: this.eyes, scaleY: 0.1, duration: 80, yoyo: true });
       this.blink();
     });
@@ -119,21 +104,20 @@ export class Actor extends Phaser.GameObjects.Container {
     if (this.image) {
       this.pose(`${this.id}-talk`);
       this.rest = this.scene.time.delayedCall(duration, () => this.pose(this.id));
-      // PNG tunggal tidak punya mulut terpisah: tandai bicara dengan lompatan kecil.
       this.bounce = this.scene.tweens.add({
-        targets: this.image,
-        y: -14,
-        duration: 140,
-        yoyo: true,
-        repeat: Math.floor(duration / 280),
+        targets: this.image, y: -14, duration: 140, yoyo: true, repeat: Math.floor(duration / 280),
       });
       return;
     }
-    let ticks = Math.floor(duration / 110);
+    const visemes = [1, 2, 3, 2, 1, 3, 0, 2, 1, 0];
+    this.talkIndex = 0;
     this.talkTimer = this.scene.time.addEvent({
       delay: 110,
-      repeat: ticks,
-      callback: () => this.drawMouth(ticks-- > 0 ? Phaser.Math.Between(0, 3) : 0),
+      repeat: Math.max(0, Math.ceil(duration / 110) - 1),
+      callback: () => {
+        this.drawMouth(visemes[this.talkIndex % visemes.length]);
+        this.talkIndex += 1;
+      },
     });
   }
 
@@ -149,5 +133,12 @@ export class Actor extends Phaser.GameObjects.Container {
     this.image?.setY(0);
     this.pose(this.id);
     this.drawMouth(0);
+  }
+
+  private dispose() {
+    this.hush();
+    this.blinkTimer?.remove();
+    this.idleTween?.stop();
+    this.scene.tweens.killTweensOf(this.eyes);
   }
 }
