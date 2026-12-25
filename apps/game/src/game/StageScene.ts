@@ -32,6 +32,9 @@ export class StageScene extends Phaser.Scene {
   private board!: Phaser.GameObjects.Container;
   private progress!: Phaser.GameObjects.Text;
   private votes: Phaser.GameObjects.Text[] = [];
+  // Tween fokus dikelola terpisah agar animasi idle Actor tidak ikut dihentikan.
+  private focusTweens: Partial<Record<CharacterId, Phaser.Tweens.Tween>> = {};
+  private focusScaleTargets: Partial<Record<CharacterId, number>> = {};
   private cat!: Phaser.GameObjects.Container;
   private shown = { evidence: 0, speech: 0, cat: 0 };
 
@@ -238,10 +241,16 @@ export class StageScene extends Phaser.Scene {
       this.tail.clear().fillStyle(0xfff4dc).fillTriangle(x - 22, bottom, x + 22, bottom, x, bottom + 30);
     }
 
-    // tersangka yang diinterogasi maju sedikit
+    // tersangka yang diinterogasi maju sedikit; hindari membuat tween baru pada setiap sync.
     caseData.suspects.forEach((s) => {
       const scale = state.focus === s.id ? 0.72 : 0.62;
-      this.tweens.add({ targets: this.actors[s.id], scale, duration: 250, ease: 'Back.easeOut' });
+      if (this.focusScaleTargets[s.id] !== scale) {
+        this.focusTweens[s.id]?.stop();
+        this.focusScaleTargets[s.id] = scale;
+        this.focusTweens[s.id] = this.tweens.add({
+          targets: this.actors[s.id], scale, duration: 250, ease: 'Back.easeOut',
+        });
+      }
     });
 
     this.highlight.clear();
