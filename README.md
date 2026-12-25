@@ -3,6 +3,8 @@
 Game show investigasi misteri interaktif (cartoon 2D, 9:16) untuk TikTok LIVE.
 Status: **Phase 1, Visual Prototype**. Lihat [ROADMAP](docs/ROADMAP.md).
 
+**AI/developer baru: baca [docs/HANDOFF.md](docs/HANDOFF.md) dulu.**
+
 ## Menjalankan
 
 Butuh Node.js 22.12 atau lebih baru.

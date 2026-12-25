@@ -20,9 +20,10 @@ class ApplyZipTest(unittest.TestCase):
 
     def test_membuang_folder_pembungkus_dan_menata(self):
         _, repo, _ = self.run_zip(
-            ["v2/apps/game/x.ts", "v2/Sherloco.png", "v2/catatan.md", "v2/acak.txt"]
+            ["v2/AGENTS.md", "v2/apps/game/x.ts", "v2/Sherloco.png", "v2/catatan.md", "v2/acak.txt"]
         )
         for path in [
+            "AGENTS.md",
             "apps/game/x.ts",
             "apps/game/src/assets/characters/sherloco.png",
             "docs/catatan.md",

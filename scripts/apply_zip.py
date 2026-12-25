@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 PROJECT_DIRS = {"apps", "server", "shared", "cases", "docs", "assets"}
-ROOT_FILES = {"readme.md", "package.json", "package-lock.json", ".gitignore"}
+ROOT_FILES = {"readme.md", "agents.md", "claude.md", "package.json", "package-lock.json", ".gitignore"}
 # Tidak boleh ditimpa dari zip: otomatisasi itu sendiri.
 PROTECTED = {".github", "scripts", "upload"}
 JUNK = {"__MACOSX", "node_modules", ".git", "dist", ".DS_Store", "Thumbs.db"}
