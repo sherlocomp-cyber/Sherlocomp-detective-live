@@ -5,7 +5,9 @@ import {
 } from './engine/engine';
 
 export interface CaseData {
-  evidence: { id: string; title: string }[];
+  intro: string;
+  recap: string;
+  evidence: { id: string; title: string; short: string; clue: string }[];
   suspects: { id: string; name: string; alibi: string }[];
 }
 export type Speaker = 'sherloco' | 'holmes' | SuspectId;
@@ -78,7 +80,7 @@ export function createSession(caseData: CaseData, secret: CaseSecret) {
         } else if (key === '1') {
           note = 'petunjuk';
           catSeq += 1;
-          say('holmes', `${name} menemukan petunjuk: ${caseData.evidence[state.evidenceOpen - 1].title}.`);
+          say('holmes', `${name}: ${caseData.evidence[state.evidenceOpen - 1].clue}`);
         } else if (key === '5') {
           note = 'analisis';
           say('sherloco', 'Mari hubungkan petunjuk yang sudah kita temukan.');
@@ -101,13 +103,17 @@ export function createSession(caseData: CaseData, secret: CaseSecret) {
       const before = state.phase;
       state = advance(state, secret);
       if (state.phase === before) return;
+      // bukti yang belum ditemukan dibuka (tanpa XP) agar kasus selalu bisa dipecahkan
+      if (before === 'investigation') state = { ...state, evidenceOpen: caseData.evidence.length };
       if (state.phase === 'reveal') {
         say('sherloco', `Pelakunya ${suspectName(secret.culprit)}! ${secret.explanation}`.slice(0, 240));
       } else if (state.phase === 'ranking') {
         const best = ranking(state)[0];
         say('holmes', best ? `Detektif terbaik: ${best.name}, ${best.xp} XP!` : 'Belum ada detektif.');
       } else {
-        say('sherloco', ANNOUNCE[state.phase]);
+        const fromCase = state.phase === 'introduction' ? caseData.intro
+          : state.phase === 'deduction' ? caseData.recap : undefined;
+        say('sherloco', fromCase ?? ANNOUNCE[state.phase]);
       }
     },
 

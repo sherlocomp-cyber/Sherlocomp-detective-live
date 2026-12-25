@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.1.0
+- Hitung mundur fase tampil di papan bukti saat timer otomatis menyala.
+- Kasus 001 diberi isi petunjuk, pengenalan, dan rangkuman; sisa bukti terbuka otomatis setelah fase pencarian.
 - Tampilan memakai server game; logika demo di browser tidak dipakai lagi.
 - Server Socket.IO (`server/`): kontrol operator bertoken, timer fase, file solusi privat.
 - Inti Game Engine Phase 2 (`server/engine/`): fase, voting, reveal, skor, cooldown.

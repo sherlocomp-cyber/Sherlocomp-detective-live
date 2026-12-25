@@ -37,6 +37,7 @@ export class StageScene extends Phaser.Scene {
   private chat!: Phaser.GameObjects.Container;
   private board!: Phaser.GameObjects.Container;
   private progress!: Phaser.GameObjects.Text;
+  private countdown!: Phaser.GameObjects.Text;
   private votes: Phaser.GameObjects.Text[] = [];
   // Tween fokus dikelola terpisah agar animasi idle Actor tidak ikut dihentikan.
   private focusTweens: Partial<Record<CharacterId, Phaser.Tweens.Tween>> = {};
@@ -140,6 +141,7 @@ export class StageScene extends Phaser.Scene {
     g.fillStyle(0xc89b63).fillRoundedRect(20, y + 18, WIDTH - 40, h - 36, 18);
     this.text(WIDTH / 2, y + 52, 'PAPAN BUKTI', 40, INK, TYPE).setOrigin(0.5);
     this.progress = this.text(WIDTH - 50, y + 52, '', 28, INK).setOrigin(1, 0.5);
+    this.countdown = this.text(50, y + 52, '', 32, '#7a2630').setOrigin(0, 0.5);
     this.strings = this.add.graphics().setDepth(2);
     this.cards = CARDS.map((card) => this.add.container(card.x, y + card.y).setAngle(card.angle).setDepth(1));
   }
@@ -150,11 +152,17 @@ export class StageScene extends Phaser.Scene {
     const paper = this.add.rectangle(0, 0, 270, 140, open ? 0xfff4dc : 0x9a7347).setStrokeStyle(5, 0x1b1420);
     const pin = this.add.circle(0, -68, 12, open ? 0xc62f3a : 0x4a3526).setStrokeStyle(3, 0x1b1420);
     const title = open ? caseData.evidence[index].title : '?';
-    const label = this.text(0, 8, title, open ? 30 : 76, open ? INK : CREAM, TYPE)
+    const label = this.text(0, open ? -20 : 8, title, open ? 28 : 76, open ? INK : CREAM, TYPE)
       .setOrigin(0.5)
       .setAlign('center')
       .setWordWrapWidth(240);
     card.add([paper, pin, label]);
+    if (!open) return;
+    const note = this.text(0, 38, caseData.evidence[index].short, 22, '#7a2630')
+      .setOrigin(0.5)
+      .setAlign('center')
+      .setWordWrapWidth(250);
+    card.add(note);
   }
 
   private buildStage() {
@@ -211,6 +219,12 @@ export class StageScene extends Phaser.Scene {
     g.fillCircle(0, 0, 60).strokeCircle(0, 0, 60);
     g.fillStyle(0x1b1420).fillCircle(-22, -8, 9).fillCircle(22, -8, 9).fillTriangle(-9, 10, 9, 10, 0, 20);
     this.cat.addAt(g, 0);
+  }
+
+  update() {
+    const { endsAt } = store.get();
+    const value = endsAt === null ? '' : `Sisa ${clock(endsAt - Date.now())}`;
+    if (this.countdown.text !== value) this.countdown.setText(value);
   }
 
   private sync(state: View) {
@@ -299,5 +313,10 @@ export class StageScene extends Phaser.Scene {
     this.shown.cat = state.catSeq;
   }
 }
+
+const clock = (ms: number) => {
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+};
 
 const clip = (value: string, max: number) => (value.length > max ? `${value.slice(0, max - 1)}…` : value);

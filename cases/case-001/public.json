@@ -4,15 +4,57 @@
   "title": "Berlian yang Hilang",
   "language": "id-ID",
   "suspects": [
-    { "id": "A", "name": "Raka", "role": "Penjaga galeri", "alibi": "Saya berkeliling di lantai bawah sepanjang malam." },
-    { "id": "B", "name": "Sinta", "role": "Asisten kolektor", "alibi": "Saya pulang sebelum lampu galeri dimatikan." },
-    { "id": "C", "name": "Bima", "role": "Teknisi jam", "alibi": "Saya hanya memperbaiki jam dinding, lalu pergi." }
+    {
+      "id": "A",
+      "name": "Raka",
+      "role": "Penjaga galeri",
+      "alibi": "Saya berkeliling di lantai bawah sepanjang malam."
+    },
+    {
+      "id": "B",
+      "name": "Sinta",
+      "role": "Asisten kolektor",
+      "alibi": "Saya pulang sebelum lampu galeri dimatikan."
+    },
+    {
+      "id": "C",
+      "name": "Bima",
+      "role": "Teknisi jam",
+      "alibi": "Saya hanya memperbaiki jam dinding, lalu pergi."
+    }
   ],
   "evidence": [
-    { "id": "E1", "title": "Jejak di dekat jendela" },
-    { "id": "E2", "title": "Jam dinding" },
-    { "id": "E3", "title": "Kunci cadangan" },
-    { "id": "E4", "title": "Catatan kolektor" },
-    { "id": "E5", "title": "Bekas debu di meja" }
-  ]
+    {
+      "id": "E1",
+      "title": "Jejak di dekat jendela",
+      "short": "Sepatu bot. Jendela terkunci",
+      "clue": "Ada jejak sepatu bot kerja, tetapi jendela terkunci dari dalam. Bima membukanya sore tadi."
+    },
+    {
+      "id": "E2",
+      "title": "Jam dinding",
+      "short": "Berhenti 21.20, serbuk jatuh",
+      "clue": "Jam tersenggol dan berhenti pukul 21.20, serbuk dinding berjatuhan. Bima tercatat pulang 20.30."
+    },
+    {
+      "id": "E3",
+      "title": "Kunci cadangan",
+      "short": "Lemari tidak dibongkar",
+      "clue": "Kunci lemari diambil dari laci tersembunyi. Tidak ada bekas dibongkar."
+    },
+    {
+      "id": "E4",
+      "title": "Catatan kolektor",
+      "short": "Hanya Sinta yang diberi tahu",
+      "clue": "Tulis kolektor: letak kunci cadangan hanya saya beri tahu kepada Sinta."
+    },
+    {
+      "id": "E5",
+      "title": "Bekas debu di meja",
+      "short": "Cetakan bintang di serbuk",
+      "clue": "Di atas serbuk dinding di meja ada cetakan gantungan kunci berbentuk bintang."
+    }
+  ],
+  "intro": "Berlian hilang dari lemari lantai atas. Lampu galeri dimatikan pukul 21.00. Gantungan tas: Raka peluit, Sinta bintang, Bima obeng.",
+  "recap": "Ingat: lampu mati 21.00. Gantungan tas: Raka peluit, Sinta bintang, Bima obeng. Ketik ALIBI untuk berteori."
 }

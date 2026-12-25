@@ -63,8 +63,7 @@ cd scripts && python3 -m unittest
 - Game Engine tidak boleh bergantung pada TikTok; semua harus bisa diuji di Simulation Mode.
 
 ## Belum diputuskan (tanyakan ke pemilik)
-- Pelaku dan solusi Kasus 001. Judul "Berlian yang Hilang", nama Raka/Sinta/Bima, dan alibi
-  hanya contoh buatan AI, belum disetujui.
+- Teks petunjuk Kasus 001 dibuat AI atas permintaan pemilik; nama dan alibi boleh diubah.
 - Aset sekarang berasal dari lembar konsep (referensi), belum final: belum ada mulut/ekspresi terpisah,
   latar kantor beresolusi rendah. Potongan dan pilihan tersangka belum disetujui pemilik.
 - Voting: prototipe memakai suara pertama.
@@ -72,7 +71,7 @@ cd scripts && python3 -m unittest
 ## Langkah berikutnya
 1. Pemilik menguji di PC: `npm run dev`, demo otomatis, OBS Window Capture, cek FPS.
 2. Perbaiki temuan, lalu tandai Phase 1 selesai di ROADMAP.
-3. Sisa Phase 2: isi solusi Kasus 001 bersama pemilik, tampilkan hitung mundur `endsAt`.
+3. Sisa Phase 2: solusi Kasus 001 sudah diputuskan (ada di PC pemilik, jangan ditulis di repo); hitung mundur sudah tampil.
 4. Phase 3: simpan profil dan skor (SQLite), level, ranking harian dan permanen.
 
 Bila `apps/game/src/state/demo.ts` dan `demo.test.ts` masih ada, hapus (sudah tidak dipakai).

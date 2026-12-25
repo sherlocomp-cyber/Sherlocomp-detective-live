@@ -13,8 +13,9 @@ describe('sesi', () => {
     for (let i = 0; i < 3; i++) s.advance();
     s.chat(event('1'));
     expect(s.view(null).catSeq).toBe(1);
-    expect(s.view(null).speech.text).toContain('Jejak di dekat jendela');
+    expect(s.view(null).speech.text).toContain('sepatu bot');
     s.advance();
+    expect(s.view(null).evidenceOpen).toBe(5);
     s.chat(event('3'));
     expect(s.view(null).speech.who).toBe('B');
     expect(s.view(null).feed.at(-1)?.note).toBe('interogasi Sinta');
