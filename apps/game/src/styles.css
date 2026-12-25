@@ -1,0 +1,20 @@
+* { box-sizing: border-box; }
+html, body, #root, main { margin: 0; height: 100%; }
+body { background: #07081a; color: #fff4dc; font-family: Fredoka, system-ui, sans-serif; overflow: hidden; }
+main { display: flex; }
+.stage { flex: 1; min-width: 0; height: 100%; }
+.output .stage { background: #000; }
+.panel { width: 320px; overflow-y: auto; padding: 16px; background: #1f2447; display: flex; flex-direction: column; gap: 12px; }
+.panel h1 { margin: 0; font-size: 22px; color: #ffbf47; }
+.panel p { margin: 0; font-size: 14px; }
+.panel form, .panel label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.panel input, .panel button { font: inherit; padding: 8px 10px; border-radius: 8px; border: 2px solid #4b5fa0; }
+.panel input { background: #0e1026; color: #fff4dc; }
+.panel button { background: #ffbf47; color: #1b1420; border-color: #ffbf47; cursor: pointer; flex-shrink: 0; }
+.panel button:focus-visible, .panel input:focus-visible { outline: 3px solid #fff4dc; outline-offset: 2px; }
+.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+@media (max-width: 700px) {
+  main.control { flex-direction: column; }
+  .control .stage { flex: 0 0 60%; }
+  .panel { width: 100%; flex: 1; }
+}
